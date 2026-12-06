@@ -4,9 +4,11 @@ const jwt = require('jsonwebtoken');
 
 // Generate JWT token helper
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'eduevent_super_secret_jwt_key_123!', {
-    expiresIn: '12h'
-  });
+  return jwt.sign(
+    { id },
+    process.env.JWT_SECRET,
+    { expiresIn: '12h' }
+  );
 };
 
 // @desc Register new user
@@ -153,7 +155,7 @@ const getUserProfile = async (req, res) => {
 // @access Public
 const forgotPassword = async (req, res) => {
   const { email, password } = req.body;
-  
+
   if (!email || !password) {
     return res.status(400).json({ success: false, message: 'Please provide email and new password' });
   }
@@ -197,7 +199,7 @@ const resetPassword = async (req, res) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'eduevent_super_secret_jwt_key_123!');
-    
+
     const user = await User.findById(decoded.id);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });

@@ -23,6 +23,12 @@ const isEmailConfigured = !!(
 );
 
 if (isEmailConfigured) {
+  console.log("SMTP DEBUG:");
+  console.log("EMAIL_HOST:", process.env.EMAIL_HOST);
+  console.log("EMAIL_PORT:", process.env.EMAIL_PORT);
+  console.log("EMAIL_USER:", process.env.EMAIL_USER);
+  console.log("EMAIL_PASS exists:", !!process.env.EMAIL_PASS);
+  console.log("EMAIL_PASS length:", process.env.EMAIL_PASS?.length);
   transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
     port: parseInt(process.env.EMAIL_PORT) || 587,
@@ -224,7 +230,7 @@ const sendPaymentSuccessEmail = async (student, itemName, amount, orderId) => {
 const sendApprovalEmail = async (student, itemName, isClub = true) => {
   const type = isClub ? 'Club' : 'Event';
   const subject = isClub ? `Club Application Approved! - ${itemName}` : `Registration Approved! - ${itemName}`;
-  
+
   const text = isClub
     ? `Congratulations ${student.name}!\n\nYour application to join the "${itemName}" club has been APPROVED. You have been selected to proceed to the next stages of the club's selection/recruitment process. The Club Coordinator will reach out to you shortly with further details and schedule info.\n\nBest regards,\nEduEvent Manager Team`
     : `Congratulations ${student.name}!\n\nYour registration request for the Event "${itemName}" has been APPROVED. Welcome aboard!\n\nBest regards,\nEduEvent Manager Team`;
@@ -294,7 +300,7 @@ const sendShortlistEmail = async (student, itemName, isClub = true, remarks = ''
  */
 const sendEventRegistrationSuccessEmail = async ({ student, event, club, registration, payment }) => {
   const subject = `Event Ticket & Registration Confirmation - ${event.title}`;
-  
+
   // Format Date and Time
   const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
   const dateStr = new Date(event.date).toLocaleDateString('en-US', dateOptions);
@@ -379,7 +385,7 @@ const sendEventRegistrationSuccessEmail = async ({ student, event, club, registr
 const sendInterviewDetailsEmail = async (student, clubName, interviewDetails) => {
   const subject = `Shortlisted for Next Round - ${clubName}`;
   const { venue, date, time, location, description, notes } = interviewDetails;
-  
+
   const text = `Congratulations ${student.name}!\n\nYour application to join "${clubName}" has been approved, and you have been shortlisted for the next round!\n\nInterview Details:\n- Venue: ${venue}\n- Date: ${date}\n- Time: ${time}\n${location ? `- Location Specifics: ${location}\n` : ''}- Description/Instructions: ${description || 'N/A'}\n${notes ? `- Additional Notes: ${notes}` : ''}\n\nPlease be on time and carry your college ID card.\n\nBest regards,\nEduEvent Manager Team`;
 
   const html = `
@@ -442,7 +448,7 @@ const sendInterviewDetailsEmail = async (student, clubName, interviewDetails) =>
  */
 const sendEventApprovalEmail = async (student, event) => {
   const subject = `Event Registration Confirmed! - ${event.title}`;
-  
+
   // Format Date
   const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
   const dateStr = new Date(event.date).toLocaleDateString('en-US', dateOptions);

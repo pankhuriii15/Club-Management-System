@@ -196,43 +196,11 @@ const StudentOverview = ({ showSuccess, showError }) => {
       const res = await api.post('/registerEvent', { eventId: eventToReg._id });
       if (res.data.success) {
         showSuccess(`Successfully registered for ${eventToReg.title}!`);
+        setSelectedEvent(null);
         fetchStudentOverviewData();
       }
     } catch (err) {
       showError(err.response?.data?.message || 'Event registration failed');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleApplyClubTrigger = async (e, clubId) => {
-    e.stopPropagation();
-    const targetClub = clubs.find(c => c._id === clubId);
-    if (!targetClub) return;
-    
-    // Check if already registered
-    const existing = registrations.find(r => r.clubId?._id === clubId);
-    if (existing) {
-      showError(`You already have a status of "${existing.status}" for this club.`);
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await api.post('/registerClub', { 
-        clubId: targetClub._id,
-        applicationDetails: {
-          reason: 'Apply to Join Request',
-          skills: 'N/A'
-        }
-      });
-      if (res.data.success) {
-        showSuccess(`Application to join ${targetClub.name} submitted successfully!`);
-        setSelectedEvent(null); // Close event details modal too if open
-        fetchStudentOverviewData();
-      }
-    } catch (err) {
-      showError(err.response?.data?.message || 'Club application failed');
     } finally {
       setSubmitting(false);
     }
@@ -401,36 +369,35 @@ const StudentOverview = ({ showSuccess, showError }) => {
             </p>
 
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(15, 48, 87, 0.08)', paddingTop: '16px' }}>
-              {selectedEvent.clubId && (
-                <button 
-                  onClick={(e) => handleApplyClubTrigger(e, selectedEvent.clubId._id || selectedEvent.clubId)} 
-                  className="btn-secondary" 
-                  style={{ padding: '8px 18px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '6px', color: '#8c1d40', border: '1px solid rgba(140, 29, 64, 0.2)' }}
-                >
-                  <Users size={14} /> Join {selectedEvent.clubId?.name || 'Club'}
-                </button>
-              )}
-
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button 
-                  type="button" 
-                  onClick={() => setSelectedEvent(null)} 
-                  className="btn-secondary" 
-                  style={{ padding: '8px 18px', borderRadius: '8px' }}
-                >
-                  Close
-                </button>
-                {new Date(selectedEvent.date) >= now && !registrations.some(r => r.eventId?._id === selectedEvent._id) && (
+              {(() => {
+                const existingSelectedReg = registrations.find(r => r.eventId?._id === selectedEvent._id);
+                if (existingSelectedReg) {
+                  return (
+                    <span style={{ fontSize: '0.85rem', color: existingSelectedReg.status === 'Approved' ? '#2ecc71' : existingSelectedReg.status === 'Rejected' ? '#e74c3c' : '#f1c40f', fontWeight: 'bold' }}>
+                      {existingSelectedReg.status === 'Pending' ? '⏳ Registration Pending' : existingSelectedReg.status === 'Approved' ? '✓ Registered (Approved)' : '✗ Registration Rejected'}
+                    </span>
+                  );
+                }
+                return (
                   <button 
                     onClick={(e) => handleRegisterEvent(e, selectedEvent)} 
                     className="btn-primary" 
                     style={{ padding: '8px 18px', borderRadius: '8px' }}
                     disabled={submitting}
                   >
-                    Register Now
+                    Register
                   </button>
-                )}
-              </div>
+                );
+              })()}
+
+              <button 
+                type="button" 
+                onClick={() => setSelectedEvent(null)} 
+                className="btn-secondary" 
+                style={{ padding: '8px 18px', borderRadius: '8px' }}
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>,
